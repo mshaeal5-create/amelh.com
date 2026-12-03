@@ -1,15 +1,9 @@
 import { useState } from 'react';
+import { getPage, services, serviceSlugs } from './pages';
+import ServicePage from './ServicePage';
+import logo from '../ايقونة/logo_512_circle_transparent.png';
 
 const whatsapp = 'https://wa.me/966577072309';
-const services = [
-  ['01', 'التنازل عن العاملات ونقل الكفالة', 'نساعدك في التعرّف على العاملات المتاحات للتنازل، والاستفسار عن متطلبات نقل الكفالة وخطواته وفق الأنظمة والإجراءات المعمول بها.'],
-  ['02', 'عاملات للخدمة المنزلية', 'استفسر عن العاملات المتاحات لأعمال المنزل اليومية، وحدّد احتياجاتك وطبيعة المهام المطلوبة للتعرّف على الخيارات المناسبة.'],
-  ['03', 'مربّيات أطفال', 'تعرّف على الخيارات المتاحة لرعاية الأطفال، وناقش تفاصيل الخبرة والمهام المطلوبة بما يتناسب مع أعمار أطفالك واحتياج أسرتك.'],
-  ['04', 'طباخات', 'شاركنا متطلباتك في إعداد الطعام ونوع المأكولات المفضّل لديك، للاستفسار عن الطباخات المتاحات وخبراتهن.'],
-  ['05', 'كوفيرات للصالونات النسائية', 'خيارات للصالونات النسائية الباحثة عن كوفيرات. حدّدي التخصص والمهارات المطلوبة للاستفسار عن الكوادر المتاحة.'],
-  ['06', 'مقدمات طعام لصالات الأفراح', 'استفسر عن الكوادر المتاحة لتقديم الطعام في صالات الأفراح، مع توضيح طبيعة العمل والمهام المطلوبة.'],
-  ['07', 'خبيرات مساج للنوادي الصحية', 'استفسر عن خبيرات مساج من الفلبين للعمل في النوادي الصحية، وشاركنا متطلبات الخبرة والمؤهلات للتحقق من الخيارات المتاحة.'],
-];
 const questions = [
   ['ما الخدمات التي تقدمها منصة عاملة؟', 'تقدم منصة عاملة خدمات التنازل عن العاملات ونقل الكفالة، وتساعدك في الاستفسار عن الخيارات المتاحة للخدمة المنزلية ورعاية الأطفال والطبخ، إلى جانب الكوادر المتخصصة للصالونات النسائية وصالات الأفراح والنوادي الصحية.'],
   ['هل تخدم المنصة جميع مناطق المملكة؟', 'نعم، تنطلق منصة عاملة من الرياض لخدمة جميع مناطق المملكة. شاركنا مدينتك واحتياجك لنتحقق من الخيارات المتاحة ونوضح لك تفاصيل الخدمة في منطقتك.'],
@@ -22,13 +16,15 @@ const questions = [
 
 function Brand() {
   const [failed, setFailed] = useState(false);
-  return <a className="brand" href="#" aria-label="عاملة — الرئيسية">
-    {failed ? <svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="شعار عاملة"><circle cx="26" cy="26" r="24" fill="#074C30" /><text x="26" y="35" textAnchor="middle" fill="white" fontSize="30">ع</text></svg> : <img src={new URL('../ايقونة/logo_512_circle_transparent.png', import.meta.url).href} onError={() => setFailed(true)} alt="شعار عاملة" />}
+  return <a className="brand" href="/" aria-label="عاملة — الرئيسية">
+    {failed ? <svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="شعار عاملة"><circle cx="26" cy="26" r="24" fill="#074C30" /><text x="26" y="35" textAnchor="middle" fill="white" fontSize="30">ع</text></svg> : <img src={logo} onError={() => setFailed(true)} alt="شعار عاملة" />}
     <span><strong>عاملة<span className="brand-dot">.</span></strong><small>اختيار يريح بالك</small></span>
   </a>;
 }
 
-export default function App() {
+export default function App({ path = typeof window === 'undefined' ? '/' : window.location.pathname }: { path?: string }) {
+  const page = getPage(path);
+  const home = page.kind === 'home';
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
@@ -57,12 +53,21 @@ export default function App() {
       <Brand />
       <button className="menu-button" aria-label="القائمة الرئيسية" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>القائمة ☰</button>
       <nav aria-label="التنقل الرئيسي" className={menuOpen ? 'nav open' : 'nav'}>
-        {[['الرئيسية', '#'], ['خدماتنا', '#services'], ['من نحن', '#about'], ['الأسئلة الشائعة', '#faq']].map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
+        {[['الرئيسية', '/'], ['خدماتنا', '/services/'], ['من نحن', '/about/'], ['تواصل معنا', '/contact/']].map(([label, href]) => <a key={label} href={href} aria-current={page.path === href ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}
       </nav>
-      <a className="button small header-contact" href="#contact">اطلب خدمتك <span>↖</span></a>
+      <a className="button small header-contact" href="/contact/">اطلب خدمتك <span>↖</span></a>
     </header>
     <main id="main">
-      <section className="hero wrap">
+      {!home && page.kind !== 'service' && <section className="page-intro wrap">
+        <nav className="breadcrumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a><span aria-hidden="true">/</span><span aria-current="page">{page.title.split(' | ')[0]}</span></nav>
+        <div className="eyebrow">منصة عاملة</div>
+        <h1>{page.title.split(' | ')[0]}</h1>
+        <p className="page-description">{page.description}</p>
+        {page.kind === 'guides' && <p>سيُضاف المحتوى هنا بعد مراجعته واعتماده. يمكنك حاليًا <a className="text-link green" href="/services/">استكشاف خدماتنا</a>.</p>}
+        {page.kind === 'missing' && <a className="button" href="/">العودة للرئيسية</a>}
+      </section>}
+      {page.kind === 'service' && <ServicePage page={page} />}
+      {home && <><section className="hero wrap">
         <div className="hero-copy">
           <div className="eyebrow"><span /> راحة بيتك تبدأ باختيار مناسب</div>
           <h1>عاملة تناسب احتياجك…<br /><em>وخطوات أوضح لنقل الكفالة</em></h1>
@@ -78,16 +83,20 @@ export default function App() {
           <span className="art-bottom">عناية بالتفاصيل. راحة كل يوم.</span>
         </div>
       </section>
-      <div className="service-strip"><div className="wrap"><span>لمنزلك ولأعمالك</span><b>تنازل عاملات</b><span>✦</span><b>نقل الكفالة</b><span>✦</span><b>خدمات منزلية</b><span>✦</span><b>كوادر متخصصة</b></div></div>
-      <section className="section wrap" id="services">
+      <div className="service-strip"><div className="wrap"><span>لمنزلك ولأعمالك</span><b>تنازل عاملات</b><span>✦</span><b>نقل الكفالة</b><span>✦</span><b>خدمات منزلية</b><span>✦</span><b>كوادر متخصصة</b></div></div></>}
+      {(home || page.kind === 'services') && <section className="section wrap" id="services">
         <div className="section-heading"><div><div className="eyebrow">خدماتنا</div><h2>خدمات تناسب<br />منزلك وأعمالك</h2></div><p>تعرّف على خدمات منصة عاملة، وشاركنا احتياجك<br />لمعرفة الخيارات المتاحة في مدينتك وتفاصيل كل خدمة.</p></div>
-        <div className="service-grid">{services.map(([number, title, description]) => <a className="service-card" key={number} href={`${whatsapp}?text=${encodeURIComponent(`مرحبًا، أود الاستفسار عن خدمة ${title}`)}`} target="_blank" rel="noreferrer"><div className="service-top"><span>{number}</span><span className="service-arrow">↖</span></div><h3>{title}</h3><p>{description}</p></a>)}</div>
+        <div className="service-grid">{services.map(([number, title, description], index) => <a className="service-card" key={number} href={`/services/${serviceSlugs[index]}/`}><div className="service-top"><span>{number}</span><span className="service-arrow">↖</span></div><h3>{title}</h3><p>{description}</p><span className="text-link green">تفاصيل الخدمة ↖</span></a>)}</div>
         <p>يختلف توفر المهن والجنسيات بحسب الطلب والمنطقة. تُناقش الخبرات والمؤهلات والمتطلبات النظامية وتفاصيل الخدمة مع فريق المنصة قبل الاتفاق.</p>
         <a className="text-link green" href={whatsapp}>استفسر عن الخدمة ↖</a>
-      </section>
-      <section className="about" id="about"><div className="wrap about-inner"><div><div className="eyebrow light">عن منصة عاملة</div><h2>من الرياض، نصل بخدماتنا<br />إلى جميع مناطق المملكة</h2><p>عاملة منصة لخدمات التنازل عن العاملات ونقل الكفالة، تلبي احتياجات الأفراد وقطاع الأعمال في مختلف مناطق المملكة. نساعدك على الاستفسار عن المهن والجنسيات المتاحة، وفهم تفاصيل الخدمة ومتطلباتها، لتختار ما يناسب احتياجك على بيّنة.</p><h3>أينما كنت في المملكة، ابدأ معنا</h3><p>شاركنا مدينتك والمهنة والجنسية المطلوبة، لنتحقق من الخيارات المتاحة ونوضح لك تفاصيل الخدمة في منطقتك.</p><p>تخضع الخيارات للتوفر، وتُوضّح المتطلبات والإجراءات بحسب كل طلب.</p><a href="#contact" className="text-link">شاركنا احتياجك <span>↖</span></a></div><div className="steps">{[['01', 'شاركنا احتياجك', 'حدّد المهنة المطلوبة والمدينة وتفضيلاتك.'], ['02', 'تعرّف على المتاح', 'تواصل مع المنصة للاستفسار عن الخيارات وتفاصيلها.'], ['03', 'ناقش الخطوة التالية', 'استفسر عن المتطلبات والإجراءات المناسبة لحالتك قبل اتخاذ قرارك.']].map(([num, title, text]) => <div className="step" key={num}><span>{num}</span><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div></section>
+      </section>}
+      {(home || page.kind === 'about') && <>
+      <section className="about" id="about"><div className="wrap about-inner"><div><div className="eyebrow light">عن منصة عاملة</div><h2>من الرياض، نصل بخدماتنا<br />إلى جميع مناطق المملكة</h2><p>عاملة منصة لخدمات التنازل عن العاملات ونقل الكفالة، تلبي احتياجات الأفراد وقطاع الأعمال في مختلف مناطق المملكة. نساعدك على الاستفسار عن المهن والجنسيات المتاحة، وفهم تفاصيل الخدمة ومتطلباتها، لتختار ما يناسب احتياجك على بيّنة.</p><h3>أينما كنت في المملكة، ابدأ معنا</h3><p>شاركنا مدينتك والمهنة والجنسية المطلوبة، لنتحقق من الخيارات المتاحة ونوضح لك تفاصيل الخدمة في منطقتك.</p><p>تخضع الخيارات للتوفر، وتُوضّح المتطلبات والإجراءات بحسب كل طلب.</p><a href="/contact/" className="text-link">شاركنا احتياجك <span>↖</span></a></div><div className="steps">{[['01', 'شاركنا احتياجك', 'حدّد المهنة المطلوبة والمدينة وتفضيلاتك.'], ['02', 'تعرّف على المتاح', 'تواصل مع المنصة للاستفسار عن الخيارات وتفاصيلها.'], ['03', 'ناقش الخطوة التالية', 'استفسر عن المتطلبات والإجراءات المناسبة لحالتك قبل اتخاذ قرارك.']].map(([num, title, text]) => <div className="step" key={num}><span>{num}</span><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div></section>
+      </>}
+      {home && <>
       <section className="section wrap faq" id="faq"><div><div className="eyebrow">إجابات تهمّك</div><h2>كل خطوة،<br />أوضح لك.</h2><p>لديك سؤال آخر؟ يسعدنا تواصلك.</p><a className="text-link green" href={whatsapp}>اسألنا عبر واتساب ↖</a></div><div>{questions.map(([question, answer], index) => <div className="question" key={question}><h3><button aria-expanded={openQuestion === index} aria-controls={`answer-${index}`} onClick={() => setOpenQuestion(openQuestion === index ? null : index)}>{question}<span>{openQuestion === index ? '−' : '+'}</span></button></h3>{openQuestion === index && <p id={`answer-${index}`}>{answer}</p>}</div>)}</div></section>
-      <section className="contact wrap" id="contact">
+      </>}
+      {(home || page.kind === 'contact') && <section className="contact wrap" id="contact">
         <div>
           <div className="eyebrow">نبدأ بالتواصل</div>
           <h2>احتياجك يبدأ بتواصل</h2>
@@ -120,8 +129,8 @@ export default function App() {
           <small>سيُفتح واتساب برسالة تتضمن التفاصيل التي أدخلتها. لن يصل طلبك إلى المنصة حتى تضغط «إرسال» داخل واتساب. تُحفظ نسخة من التفاصيل على جهازك فقط.</small>
           <p role="status" className="notice">{notice}</p>
         </form>
-      </section>
+      </section>}
     </main>
-    <footer className="wrap"><Brand /><p>عاملة — اختيار يريح بالك.</p><span>© {new Date().getFullYear()} عاملة. جميع الحقوق محفوظة.</span></footer>
+    <footer className="wrap"><Brand /><a className="text-link green" href="/services/">جميع الخدمات</a><a className="text-link green" href="/guides/">الأدلة والمقالات</a><span>© {new Date().getFullYear()} عاملة. جميع الحقوق محفوظة.</span></footer>
   </div>;
 }
