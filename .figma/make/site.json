@@ -1,0 +1,10 @@
+{
+  "description": "A branded website showcasing provided content and visual assets in a cohesive design, helping visitors explore information and connect with the organization.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
